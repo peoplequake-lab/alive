@@ -132,15 +132,55 @@
    가족끼리 공유하려면 아래 FIREBASE 설정을 채워.
    비워두면 이 기기에서 혼자 쓰는 모드로 동작해.
    ══════════════════════════════════════════════════ */
-const FIREBASE = null;
-/* 예시:
 const FIREBASE = {
-  apiKey: "...",
-  databaseURL: "https://내프로젝트-default-rtdb.firebaseio.com",
-  projectId: "..."
+  apiKey: "// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDjTDGG0Sw6uhOBonysokdTf5HeXPfqHUU",
+  authDomain: "alive-d47b8.firebaseapp.com",
+  databaseURL: "https://alive-d47b8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "alive-d47b8",
+  storageBucket: "alive-d47b8.firebasestorage.app",
+  messagingSenderId: "412703718250",
+  appId: "1:412703718250:web:f7d8cd2d0982de56520313",
+  measurementId: "G-TZP3W9L47D"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);",
+  databaseURL: "https://alive-d47b8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDjTDGG0Sw6uhOBonysokdTf5HeXPfqHUU",
+  authDomain: "alive-d47b8.firebaseapp.com",
+  databaseURL: "https://alive-d47b8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "alive-d47b8",
+  storageBucket: "alive-d47b8.firebasestorage.app",
+  messagingSenderId: "412703718250",
+  appId: "1:412703718250:web:f7d8cd2d0982de56520313",
+  measurementId: "G-TZP3W9L47D"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);"
 };
 */
-const ROOM = "our-family";   // 여러 그룹을 쓸 때만 바꾸면 돼
+const ROOM = "jin-family-7k2x";   // 여러 그룹을 쓸 때만 바꾸면 돼
 
 /* ── 상태 ───────────────────────────────── */
 const MOODS = [
