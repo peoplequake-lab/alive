@@ -242,7 +242,7 @@ function renderSetup(){
       ${[0,1,2].map(i=>`
         <div class="nmrow">
           <span class="dot" style="background:${COLORS[i]}"></span>
-          <input type="text" id="n${i}" maxlength="8" placeholder="${['엄마','아들','딸램'][i]}">
+          <input type="text" id="n${i}" maxlength="8" placeholder="${['엄마','딸램','아들'][i]}">
         </div>`).join('')}
       <p id="serr" style="font-size:12px;color:var(--red);margin:8px 0 0"></p>
       <button class="btn" id="go">신고소 입장하기</button>
