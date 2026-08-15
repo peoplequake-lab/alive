@@ -362,7 +362,7 @@ async function signIn(){
 /* ── 시작 ───────────────────────────────── */
 (function start(){
   if(MEMBERS.some(m=>m.uid.startsWith('여기에'))){
-    banner('아직 가족 UID가 입력되지 않았어요. 코드 위쪽 MEMBERS의 uid 세 줄을 채워주세요.','warn');
+    banner('아직 가족 UID가 모두 입력되지 않았어요.','warn');
   }
   stamps = loadLocal();
 
