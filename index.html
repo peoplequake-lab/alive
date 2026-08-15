@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>생존신고소</title>
-<meta name="description" content="하루 한 번, 도장 하나. 말은 안 해도 됨.">
+<meta name="description" content="생존 신고를 해 주세요">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -120,8 +120,8 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="sign"><h1 class="disp">생존신고소</h1></div>
-    <p class="tag">하루 한 번, 도장 하나. 말은 안 해도 됨.</p>
+    <div class="sign"><h1 class="disp">생 존 신 고 소</h1></div>
+    <p class="tag">생존 신고를 해 주세요</p>
   </header>
   <div id="banner"></div>
   <main id="app"></main>
@@ -390,10 +390,10 @@ function stamp(moodId){
       });
     }catch(e){
       mode='local';
-      banner('서버 연결이 안 돼서 이 기기에서만 기록돼. 가족 기록은 안 보여.','warn');
+      banner('');
     }
   }else{
-    banner('지금은 <b>혼자 쓰는 모드</b>야. 기록은 이 기기에 저장돼. 가족끼리 공유하려면 설정이 하나 더 필요해.','info');
+    banner('');
   }
   render();
 })();
