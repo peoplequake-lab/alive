@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>생존신고소</title>
+<meta name="description" content="하루 한 번, 도장 하나. 말은 안 해도 됨.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#DCE4DA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="생존신고소">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#DCE4DA; --paper:#FFFDF6; --ink:#2B2B29; --faint:#8A9488;
+    --line:#C4CEC2; --red:#D0443C; --blue:#2F6E8F; --gold:#D69A22;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Gowun Dodum',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    min-height:100vh; min-height:100dvh;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .disp{font-family:'Jua','Gowun Dodum',sans-serif}
+  .wrap{max-width:420px;margin:0 auto;padding:28px 20px 56px}
+
+  /* 간판 */
+  header{text-align:center;margin-bottom:22px}
+  .sign{display:inline-block;padding:9px 22px;background:var(--paper);
+    border:2.5px solid var(--ink);border-radius:5px;box-shadow:4px 4px 0 var(--ink)}
+  .sign h1{margin:0;font-size:26px;letter-spacing:.06em;font-weight:400}
+  .tag{margin:12px 0 0;font-size:12px;color:var(--faint)}
+
+  .banner{margin-bottom:18px;padding:10px 12px;font-size:11.5px;line-height:1.6;
+    background:#FFF6E0;border:1.5px solid var(--gold);border-radius:5px;color:#7A5A10}
+  .banner.info{background:#EAF1F5;border-color:var(--blue);color:#1F4A61}
+
+  /* 도장 구름 */
+  .cloud{position:relative;width:100%;height:250px;margin:4px 0 18px}
+  .bub{position:absolute;border:none;padding:0;cursor:pointer;background:transparent;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    border-radius:50%;transition:transform .16s ease}
+  .bub .disc{width:100%;height:100%;border-radius:50%;background:var(--paper);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    box-shadow:0 6px 14px rgba(43,43,41,.16), 0 2px 3px rgba(43,43,41,.10);
+    border:2px solid transparent}
+  .bub .em{line-height:1}
+  .bub .lb{font-family:'Jua',sans-serif;color:var(--faint);margin-top:3px;line-height:1}
+  .bub:active{transform:scale(.9)}
+  .bub:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  .float{animation:bob 4.6s ease-in-out infinite}
+
+  /* 찍힌 도장 */
+  .done{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+  .mark{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    width:150px;height:150px;border-radius:22px;transform:rotate(-7deg)}
+  .mark .em{font-size:56px;line-height:1}
+  .mark .lb{font-family:'Jua',sans-serif;font-size:19px;margin-top:6px}
+  @keyframes slam{
+    0%{transform:scale(2.3) rotate(-26deg);opacity:0}
+    45%{transform:scale(.92) rotate(-3deg);opacity:1}
+    62%{transform:scale(1.05) rotate(-9deg)}
+    100%{transform:scale(1) rotate(-7deg);opacity:1}}
+  .slam{animation:slam .7s cubic-bezier(.2,.8,.3,1)}
+  @keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}
+    75%{transform:translate(3px,-2px)}}
+  .shake{animation:shake .34s ease-in-out}
+
+  h2.sec{font-family:'Jua',sans-serif;font-size:14px;letter-spacing:.05em;
+    margin:0 0 9px;font-weight:400}
+  .secbar{display:flex;justify-content:space-between;align-items:baseline}
+
+  .row{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:8px;
+    background:var(--paper);border:1.5px solid var(--line);border-radius:7px}
+  .row .chip{width:42px;height:42px;border-radius:9px;display:flex;
+    align-items:center;justify-content:center;font-size:22px;flex:0 0 auto}
+  .row .chip.empty{border:2px dashed var(--line)}
+  .row .who{font-family:'Jua',sans-serif;font-size:16px;line-height:1.25}
+  .row .sub{font-size:11.5px;color:var(--faint);margin-top:1px}
+  .badge{font-family:'Jua',sans-serif;font-size:12px;padding:4px 8px;
+    border-radius:4px;flex:0 0 auto}
+
+  table{width:100%;border-collapse:collapse}
+  th{font-weight:400;font-size:9.5px;color:var(--faint);padding-bottom:4px}
+  td{text-align:center;padding:2px 0}
+  td.nm{text-align:left;font-size:11px;padding-right:6px;white-space:nowrap}
+  .cell{display:inline-block;width:15px;height:15px;border-radius:3px;
+    border:1px solid var(--line)}
+  .card{background:var(--paper);border:1.5px solid var(--line);border-radius:7px;
+    padding:12px;overflow-x:auto}
+
+  input[type=text]{width:100%;padding:10px 12px;font:inherit;font-size:14px;
+    border:1.5px solid var(--line);border-radius:5px;background:#fff}
+  .btn{width:100%;padding:13px;margin-top:16px;font-family:'Jua',sans-serif;
+    font-size:16px;background:var(--ink);color:var(--paper);border:none;
+    border-radius:5px;cursor:pointer}
+  .pick{width:100%;padding:15px;margin-bottom:11px;font-family:'Jua',sans-serif;
+    font-size:18px;background:var(--paper);border-radius:7px;cursor:pointer}
+  .link{background:none;border:none;font:inherit;font-size:11px;color:var(--faint);
+    text-decoration:underline;cursor:pointer;padding:4px}
+  .setup{background:var(--paper);border:2px solid var(--ink);border-radius:7px;
+    padding:20px;box-shadow:4px 4px 0 var(--line)}
+  .nmrow{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .dot{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+  .foot{text-align:center;margin-top:38px}
+
+  @media (prefers-reduced-motion: reduce){
+    .float,.slam,.shake{animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="sign"><h1 class="disp">생존신고소</h1></div>
+    <p class="tag">하루 한 번, 도장 하나. 말은 안 해도 됨.</p>
+  </header>
+  <div id="banner"></div>
+  <main id="app"></main>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   가족끼리 공유하려면 아래 FIREBASE 설정을 채워.
+   비워두면 이 기기에서 혼자 쓰는 모드로 동작해.
+   ══════════════════════════════════════════════════ */
+const FIREBASE = null;
+/* 예시:
+const FIREBASE = {
+  apiKey: "...",
+  databaseURL: "https://내프로젝트-default-rtdb.firebaseio.com",
+  projectId: "..."
+};
+*/
+const ROOM = "our-family";   // 여러 그룹을 쓸 때만 바꾸면 돼
+
+/* ── 상태 ───────────────────────────────── */
+const MOODS = [
+  { id:'ok',   em:'👌', label:'무사함' },
+  { id:'busy', em:'🔥', label:'바쁨'   },
+  { id:'dead', em:'😵', label:'방전'   },
+  { id:'full', em:'🍚', label:'배부름' },
+  { id:'good', em:'🎉', label:'신남'   }
+];
+/* 구름 배치: left%, top%, 지름(컨테이너 너비 대비 %) */
+const SPOTS = [
+  { l:2,  t:14, s:30 },
+  { l:44, t:0,  s:25 },
+  { l:74, t:26, s:23 },
+  { l:14, t:56, s:24 },
+  { l:49, t:52, s:27 }
+];
+const COLORS = ['#D0443C','#2F6E8F','#D69A22'];
+const LS = 'saengjon.v2';
+const LS_ME = 'saengjon.me';
+const moodOf = id => MOODS.find(m=>m.id===id) || MOODS[0];
+
+let data = null;      // {members:[{id,name}], stamps:{id:{'YYYY-MM-DD':{mood,ts}}}}
+let meId = null;
+let mode = 'local';   // 'sync' | 'local'
+let db = null;
+let justStamped = false;
+
+/* ── 날짜 ───────────────────────────────── */
+const key = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')
+                 +'-'+String(d.getDate()).padStart(2,'0');
+const today = () => key(new Date());
+const gap = (a,b) => Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+function lastDays(n){
+  const out=[], now=new Date();
+  for(let i=n-1;i>=0;i--){ const d=new Date(now); d.setDate(now.getDate()-i); out.push(d); }
+  return out;
+}
+function streak(st={}){
+  const ks=Object.keys(st).sort().reverse();
+  if(!ks.length || gap(ks[0],today())>1) return 0;
+  let s=1;
+  for(let i=1;i<ks.length;i++){ if(gap(ks[i],ks[i-1])===1) s++; else break; }
+  return s;
+}
+function silence(st={}){
+  const ks=Object.keys(st).sort().reverse();
+  return ks.length ? gap(ks[0],today()) : null;
+}
+
+/* ── 저장 ───────────────────────────────── */
+function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify(data)); }catch(e){} }
+function loadLocal(){
+  try{ const r=localStorage.getItem(LS); return r?JSON.parse(r):null; }catch(e){ return null; }
+}
+function push(){
+  saveLocal();
+  if(mode==='sync' && db){
+    db.ref('rooms/'+ROOM).set(data).catch(()=>{
+      banner('서버 저장이 안 됐어. 이 기기에는 남아 있어.','warn');
+    });
+  }
+}
+function banner(msg,kind){
+  document.getElementById('banner').innerHTML =
+    msg ? `<div class="banner ${kind==='info'?'info':''}">${msg}</div>` : '';
+}
+
+function loadScript(src){
+  return new Promise((ok,no)=>{
+    const s=document.createElement('script');
+    s.src=src; s.onload=ok; s.onerror=()=>no(new Error(src));
+    document.head.appendChild(s);
+  });
+}
+async function initSync(){
+  if(!FIREBASE) return false;
+  const base='https://www.gstatic.com/firebasejs/10.12.2/';
+  await loadScript(base+'firebase-app-compat.js');
+  await loadScript(base+'firebase-database-compat.js');
+  firebase.initializeApp(FIREBASE);
+  db = firebase.database();
+  return true;
+}
+
+/* ── 렌더 ───────────────────────────────── */
+const app = () => document.getElementById('app');
+
+function render(){
+  if(!data || !data.members || !data.members.length){ renderSetup(); return; }
+  if(!meId){ renderWho(); return; }
+  renderMain();
+}
+
+function renderSetup(){
+  app().innerHTML = `
+    <section class="setup">
+      <h2 class="disp" style="font-size:18px;margin:0 0 4px;font-weight:400">가족 등록</h2>
+      <p style="font-size:12px;color:var(--faint);margin:0 0 14px">
+        같이 쓸 사람 이름을 적어줘.</p>
+      ${[0,1,2].map(i=>`
+        <div class="nmrow">
+          <span class="dot" style="background:${COLORS[i]}"></span>
+          <input type="text" id="n${i}" maxlength="8" placeholder="${['엄마','나','동생'][i]}">
+        </div>`).join('')}
+      <p id="serr" style="font-size:12px;color:var(--red);margin:8px 0 0"></p>
+      <button class="btn" id="go">신고소 열기</button>
+    </section>`;
+  document.getElementById('go').onclick = ()=>{
+    const names=[0,1,2].map(i=>document.getElementById('n'+i).value.trim());
+    if(names.some(n=>!n)){
+      document.getElementById('serr').textContent='세 명 이름을 다 적어줘.'; return;
+    }
+    data = {
+      members: names.map((n,i)=>({id:'m'+i,name:n})),
+      stamps: {m0:{},m1:{},m2:{}}
+    };
+    push(); render();
+  };
+}
+
+function renderWho(){
+  app().innerHTML = `
+    <p style="text-align:center;font-size:14px;margin:0 0 16px">이 기기는 누구 거야?</p>
+    ${data.members.map((m,i)=>`
+      <button class="pick" data-id="${m.id}"
+        style="border:2px solid ${COLORS[i]};color:${COLORS[i]}">${m.name}</button>`).join('')}`;
+  app().querySelectorAll('.pick').forEach(b=>{
+    b.onclick=()=>{ meId=b.dataset.id; try{localStorage.setItem(LS_ME,meId)}catch(e){} render(); };
+  });
+}
+
+function renderMain(){
+  const idx = data.members.findIndex(m=>m.id===meId);
+  const mine = COLORS[idx] ?? COLORS[0];
+  const rec = data.stamps[meId]?.[today()];
+
+  const cloud = MOODS.map((m,i)=>{
+    const p=SPOTS[i];
+    return `<button class="bub float" data-mood="${m.id}"
+      style="left:${p.l}%;top:${p.t}%;width:${p.s}%;aspect-ratio:1;
+             animation-delay:${(i*0.7).toFixed(1)}s;
+             animation-duration:${(4.2+i*0.35).toFixed(1)}s"
+      aria-label="${m.label} 도장 찍기">
+      <span class="disc" style="border-color:${mine}22">
+        <span class="em" style="font-size:calc(var(--d)*.42)">${m.em}</span>
+        <span class="lb" style="font-size:calc(var(--d)*.16)">${m.label}</span>
+      </span></button>`;
+  }).join('');
+
+  const stampArea = rec ? `
+    <div class="done">
+      <div class="mark ${justStamped?'slam':''}"
+        style="background:${mine}14;border:5px solid ${mine}">
+        <span class="em">${moodOf(rec.mood).em}</span>
+        <span class="lb" style="color:${mine}">${moodOf(rec.mood).label}</span>
+      </div>
+      <p class="disp" style="font-size:16px;margin:18px 0 0">오늘 신고 완료</p>
+      <button class="link" id="again">다시 찍기</button>
+    </div>`
+  : `<div class="cloud">${cloud}</div>
+     <p style="text-align:center;font-size:12px;color:var(--faint);margin:0 0 4px">
+       하나 눌러. 그걸로 끝이야.</p>`;
+
+  const rows = data.members.map((m,i)=>{
+    const st=data.stamps[m.id]||{}, s=streak(st), sil=silence(st), on=!!st[today()];
+    const sub = sil===null ? '아직 한 번도 안 찍음'
+      : sil===0 ? `${s}일 연속 생존 중`
+      : sil===1 ? '어제가 마지막'
+      : `${sil}일째 소식 없음`;
+    return `<div class="row" style="border-color:${on?COLORS[i]:'var(--line)'}">
+      <span class="chip ${on?'':'empty'}"
+        style="${on?`background:${COLORS[i]}18`:''}">${on?moodOf(st[today()].mood).em:''}</span>
+      <span style="flex:1;min-width:0">
+        <span class="who">${m.name}${m.id===meId?
+          '<span style="font-size:10px;color:var(--faint);margin-left:5px">나</span>':''}</span>
+        <div class="sub">${sub}</div>
+      </span>
+      ${s>=3&&sil===0?`<span class="badge" style="background:${COLORS[i]};color:var(--paper)">${s}일🔥</span>`:''}
+      ${sil!==null&&sil>=3?`<span class="badge shake" style="border:1.5px solid var(--red);color:var(--red)">실종</span>`:''}
+    </div>`;
+  }).join('');
+
+  const days = lastDays(14);
+  const table = `<table>
+    <thead><tr><th></th>${days.map(d=>`<th>${d.getDate()}</th>`).join('')}</tr></thead>
+    <tbody>${data.members.map((m,i)=>`<tr><td class="nm">${m.name}</td>
+      ${days.map(d=>{
+        const k=key(d), r=data.stamps[m.id]?.[k];
+        return `<td><span class="cell" ${r?`style="background:${COLORS[i]};opacity:.85;border-color:transparent"`:''}
+          title="${k}${r?' '+moodOf(r.mood).label:''}"></span></td>`;
+      }).join('')}</tr>`).join('')}</tbody></table>`;
+
+  app().innerHTML = `
+    ${stampArea}
+    <section style="margin:22px 0 20px">
+      <div class="secbar"><h2 class="sec">가족 현황</h2>
+        <button class="link" id="rf">새로고침</button></div>
+      ${rows}
+    </section>
+    <section>
+      <h2 class="sec">지난 14일 출석부</h2>
+      <div class="card">${table}</div>
+    </section>
+    <div class="foot"><button class="link" id="reset">처음부터 다시 설정</button></div>`;
+
+  justStamped = false;
+
+  // 원의 지름을 각 버튼에 알려줘서 내부 글자 크기를 맞춤
+  app().querySelectorAll('.bub').forEach(b=>{
+    const set=()=>b.style.setProperty('--d', b.offsetWidth+'px');
+    set(); window.addEventListener('resize', set, {passive:true});
+    b.onclick=()=>stamp(b.dataset.mood);
+  });
+  const again=document.getElementById('again');
+  if(again) again.onclick=()=>{ delete data.stamps[meId][today()]; push(); render(); };
+  document.getElementById('rf').onclick=()=>{ if(mode!=='sync') data=loadLocal()||data; render(); };
+  document.getElementById('reset').onclick=()=>{
+    if(!confirm('전부 지우고 처음부터 다시 시작할까?')) return;
+    data=null; meId=null;
+    try{ localStorage.removeItem(LS); localStorage.removeItem(LS_ME);}catch(e){}
+    if(mode==='sync'&&db) db.ref('rooms/'+ROOM).remove().catch(()=>{});
+    render();
+  };
+}
+
+function stamp(moodId){
+  if(!data.stamps[meId]) data.stamps[meId]={};
+  data.stamps[meId][today()]={mood:moodId, ts:Date.now()};
+  justStamped = true;
+  push(); render();
+}
+
+/* ── 시작 ───────────────────────────────── */
+(async function start(){
+  data = loadLocal();
+  try{ meId = localStorage.getItem(LS_ME); }catch(e){ meId=null; }
+  if(data && meId && !data.members.some(m=>m.id===meId)) meId=null;
+
+  if(FIREBASE){
+    try{
+      await initSync();
+      mode='sync';
+      db.ref('rooms/'+ROOM).on('value', snap=>{
+        const v=snap.val();
+        if(v && v.members){ data=v; saveLocal(); render(); }
+      });
+    }catch(e){
+      mode='local';
+      banner('서버 연결이 안 돼서 이 기기에서만 기록돼. 가족 기록은 안 보여.','warn');
+    }
+  }else{
+    banner('지금은 <b>혼자 쓰는 모드</b>야. 기록은 이 기기에 저장돼. 가족끼리 공유하려면 설정이 하나 더 필요해.','info');
+  }
+  render();
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
