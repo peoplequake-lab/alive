@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#DCE4DA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="생존신고소">
+<meta name="apple-mobile-web-app-title" content="생 존 신 고 소">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -144,11 +144,11 @@ const ROOM = "our-family";   // 여러 그룹을 쓸 때만 바꾸면 돼
 
 /* ── 상태 ───────────────────────────────── */
 const MOODS = [
-  { id:'ok',   em:'👌', label:'무사함' },
-  { id:'busy', em:'🔥', label:'바쁨'   },
-  { id:'dead', em:'😵', label:'방전'   },
+  { id:'ok',   em:'👌', label:'살아있음' },
+  { id:'busy', em:'🔥', label:'바빠요'   },
+  { id:'dead', em:'😵', label:'방전됨'   },
   { id:'full', em:'🍚', label:'배부름' },
-  { id:'good', em:'🎉', label:'신남'   }
+  { id:'good', em:'🎉', label:'즐거움'   }
 ];
 /* 구름 배치: left%, top%, 지름(컨테이너 너비 대비 %) */
 const SPOTS = [
@@ -238,16 +238,16 @@ function render(){
 function renderSetup(){
   app().innerHTML = `
     <section class="setup">
-      <h2 class="disp" style="font-size:18px;margin:0 0 4px;font-weight:400">가족 등록</h2>
+      <h2 class="disp" style="font-size:18px;margin:0 0 4px;font-weight:400">가족 등록하기</h2>
       <p style="font-size:12px;color:var(--faint);margin:0 0 14px">
-        같이 쓸 사람 이름을 적어줘.</p>
+        사용자 이름을 기재해 주세요.</p>
       ${[0,1,2].map(i=>`
         <div class="nmrow">
           <span class="dot" style="background:${COLORS[i]}"></span>
-          <input type="text" id="n${i}" maxlength="8" placeholder="${['엄마','나','동생'][i]}">
+          <input type="text" id="n${i}" maxlength="8" placeholder="${['엄마','아들','딸'][i]}">
         </div>`).join('')}
       <p id="serr" style="font-size:12px;color:var(--red);margin:8px 0 0"></p>
-      <button class="btn" id="go">신고소 열기</button>
+      <button class="btn" id="go">신고소 입장하기</button>
     </section>`;
   document.getElementById('go').onclick = ()=>{
     const names=[0,1,2].map(i=>document.getElementById('n'+i).value.trim());
@@ -264,7 +264,7 @@ function renderSetup(){
 
 function renderWho(){
   app().innerHTML = `
-    <p style="text-align:center;font-size:14px;margin:0 0 16px">이 기기는 누구 거야?</p>
+    <p style="text-align:center;font-size:14px;margin:0 0 16px">누구의 기기인가요?</p>
     ${data.members.map((m,i)=>`
       <button class="pick" data-id="${m.id}"
         style="border:2px solid ${COLORS[i]};color:${COLORS[i]}">${m.name}</button>`).join('')}`;
@@ -284,7 +284,7 @@ function renderMain(){
       style="left:${p.l}%;top:${p.t}%;width:${p.s}%;aspect-ratio:1;
              animation-delay:${(i*0.7).toFixed(1)}s;
              animation-duration:${(4.2+i*0.35).toFixed(1)}s"
-      aria-label="${m.label} 도장 찍기">
+      aria-label="${m.label} 스템프 찍기">
       <span class="disc" style="border-color:${mine}22">
         <span class="em" style="font-size:calc(var(--d)*.42)">${m.em}</span>
         <span class="lb" style="font-size:calc(var(--d)*.16)">${m.label}</span>
@@ -308,9 +308,9 @@ function renderMain(){
   const rows = data.members.map((m,i)=>{
     const st=data.stamps[m.id]||{}, s=streak(st), sil=silence(st), on=!!st[today()];
     const sub = sil===null ? '아직 한 번도 안 찍음'
-      : sil===0 ? `${s}일 연속 생존 중`
+      : sil===0 ? `${s}일 연속 생존 알림 완료`
       : sil===1 ? '어제가 마지막'
-      : `${sil}일째 소식 없음`;
+      : `${sil}일째 생존신고 안 함`;
     return `<div class="row" style="border-color:${on?COLORS[i]:'var(--line)'}">
       <span class="chip ${on?'':'empty'}"
         style="${on?`background:${COLORS[i]}18`:''}">${on?moodOf(st[today()].mood).em:''}</span>
@@ -320,7 +320,7 @@ function renderMain(){
         <div class="sub">${sub}</div>
       </span>
       ${s>=3&&sil===0?`<span class="badge" style="background:${COLORS[i]};color:var(--paper)">${s}일🔥</span>`:''}
-      ${sil!==null&&sil>=3?`<span class="badge shake" style="border:1.5px solid var(--red);color:var(--red)">실종</span>`:''}
+      ${sil!==null&&sil>=3?`<span class="badge shake" style="border:1.5px solid var(--red);color:var(--red)">실종 직전</span>`:''}
     </div>`;
   }).join('');
 
@@ -342,7 +342,7 @@ function renderMain(){
       ${rows}
     </section>
     <section>
-      <h2 class="sec">지난 14일 출석부</h2>
+      <h2 class="sec">지난 14일 신고 현황</h2>
       <div class="card">${table}</div>
     </section>
     <div class="foot"><button class="link" id="reset">처음부터 다시 설정</button></div>`;
