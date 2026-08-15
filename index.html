@@ -274,7 +274,7 @@ function renderWho(){
 function renderMain(){
   const idx = data.members.findIndex(m=>m.id===meId);
   const mine = COLORS[idx] ?? COLORS[0];
-  const rec = data.stamps[meId]?.[today()];
+  const rec = data.stamps?.[meId]?.[today()];
 
   const cloud = MOODS.map((m,i)=>{
     const p=SPOTS[i];
@@ -304,7 +304,7 @@ function renderMain(){
        하나 눌러. 그걸로 끝이야.</p>`;
 
   const rows = data.members.map((m,i)=>{
-    const st=data.stamps[m.id]||{}, s=streak(st), sil=silence(st), on=!!st[today()];
+    const st=data.stamps?.[m.id]||{}, s=streak(st), sil=silence(st), on=!!st[today()];
     const sub = sil===null ? '아직 한 번도 안 찍음'
       : sil===0 ? `${s}일 연속 생존 알림 완료`
       : sil===1 ? '어제가 마지막'
@@ -327,7 +327,7 @@ function renderMain(){
     <thead><tr><th></th>${days.map(d=>`<th>${d.getDate()}</th>`).join('')}</tr></thead>
     <tbody>${data.members.map((m,i)=>`<tr><td class="nm">${m.name}</td>
       ${days.map(d=>{
-        const k=key(d), r=data.stamps[m.id]?.[k];
+        const k=key(d), r=data.stamps?.[m.id]?.[k];
         return `<td><span class="cell" ${r?`style="background:${COLORS[i]};opacity:.85;border-color:transparent"`:''}
           title="${k}${r?' '+moodOf(r.mood).label:''}"></span></td>`;
       }).join('')}</tr>`).join('')}</tbody></table>`;
@@ -366,6 +366,7 @@ function renderMain(){
 }
 
 function stamp(moodId){
+  if(!data.stamps) data.stamps={};
   if(!data.stamps[meId]) data.stamps[meId]={};
   data.stamps[meId][today()]={mood:moodId, ts:Date.now()};
   justStamped = true;
@@ -384,7 +385,7 @@ function stamp(moodId){
       mode='sync';
       db.ref('rooms/'+ROOM).on('value', snap=>{
         const v=snap.val();
-        if(v && v.members){ data=v; saveLocal(); render(); }
+        if(v && v.members){ v.stamps=v.stamps||{}; data=v; saveLocal(); render(); }
       });
     }catch(e){
       mode='local';
